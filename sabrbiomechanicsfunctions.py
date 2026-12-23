@@ -393,7 +393,7 @@ def find_healthy_window_all(df, order_col, player_col, mask_col, injured_player_
     healthy_players_usable['window_number'] = np.where(healthy_segment_role_mask, healthy_players_usable['window_count'] // 150, healthy_players_usable['window_count'] // 75)
     return healthy_players_usable
 
-def find_healthy_hitter_window(df, order_col, player_col, mask_col, injured_player_list, div_num):
+def find_healthy_hitter_window(df, order_col, player_col, mask_col, injured_player_list):
     df=df.copy()
     injured_players_mask = df[player_col].isin(injured_player_list[mask_col])
     healthy_hitter_players = df[~injured_players_mask].reset_index(drop=True)
@@ -402,10 +402,7 @@ def find_healthy_hitter_window(df, order_col, player_col, mask_col, injured_play
     healthy_hitter_usable_mask = (healthy_hitter_players['drift_score'].notna())
     healthy_hitter_players_usable = healthy_hitter_players[healthy_hitter_usable_mask]
     healthy_hitter_players_usable = healthy_hitter_players_usable.sort_values(by=[player_col, order_col])
-    healthy_hitter_players_usable['window_count'] = healthy_hitter_players_usable.groupby([player_col])[order_col].cumcount(ascending=False)    
-    keep_mask = healthy_hitter_players_usable['window_count'] % 50 == 0
-    healthy_hitter_players_usable = healthy_hitter_players_usable[keep_mask].copy()
-    healthy_hitter_players_usable['window_number'] = healthy_hitter_players_usable['window_count'] // 50
+    df_hitter_healthy = healthy_hitter_players_usable.groupby([player_col]).sample(random_state=54321, n=1)
     return df_hitter_healthy
 
 def find_healthy_hitter_window_all(df, order_col, player_col, mask_col, injured_player_list):
